@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import healthRoutes from "./src/routes/health.routes.js";
+import connectDB from "./src/config/db.js";
 
 dotenv.config();
 
@@ -11,22 +13,16 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 5000;
 
-// Welcome API
 app.get("/", (req, res) => {
     res.json({
         message: "Welcome to VentureLens API"
     });
 });
 
-// Health Check API
-app.get("/api/health", (req, res) => {
-    res.json({
-        status: "success",
-        service: "VentureLens",
-        message: "Server is healthy"
-    });
-});
+app.use("/api", healthRoutes);
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+connectDB().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
 });
